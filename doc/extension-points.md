@@ -20,10 +20,17 @@ change them, and its CHANGELOG says how.
   none of its identifier; any other is kept only when the store holds it at that version, and `ScheduleConflict` is
   raised otherwise, nothing kept;
 - `sessions()` gives the sessions a `SessionQuery` matches, at most the limit, the earliest first, then by identifier.
-  `SessionQuery::matches()` states what each query means; a store reads it from `series`, `from`, `through` and
-  `status`, by an index on the series with the start, and one on the start;
+  `SessionQuery::matches()` states what each query means; a store reads it from `series`, `from`, `through`,
+  `status`, and `afterStart` with `afterSession`, which keep only the sessions after that one by start then by
+  identifier, by an index on the series with the start, and one on the start with the identifier;
+- `toRemind()` gives the planned sessions whose reminder is due after one moment through another, as
+  `Series::reminderDue()` says — the series' `reminder` hours before the start —, in the series that set one, by start
+  then by identifier, at most the limit, and after the `ReminderCursor` given. A store in a database joins each session
+  to its series, so that the sessions without a reminder due never take up the limit;
 - `countComing()` counts the planned sessions starting after a moment that a member said they are coming to, in every
-  series: a store keeps the replies where it can count them by member.
+  series, only those the member still plays in or runs: in a series whose players hold the member, or a session whose
+  game master — its substitute, or else the series' — is the member. A store keeps the replies where it can count them
+  by member, joined to the series.
 
 `Store\InMemorySessionStore` keeps them in memory, as long as the object lasts: it is for tests. An application keeps
 them in its database. A series holds strings, integers, a moment with its time zone and its rule, which

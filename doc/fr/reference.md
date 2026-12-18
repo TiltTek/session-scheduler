@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=286472bf74cc5ea55f67e127b355cb56c7ceb996cb83792209dcdf108ea48ae5 -->
+<!-- phil-dev source-sha256=5da4c5f70cb1361c7c3a1106087009679bd2857d3a6c4f64944eb9735e772cdd -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Les types marqués internes peuvent changer dans n'importe quelle version.
@@ -12,15 +12,17 @@ Chaque type public du paquet, avec son rôle. Les types marqués internes peuven
 | `Session` | Une séance : son début, ses minutes, son occurrence, son statut, son remplaçant et ses réponses. |
 | `SessionStatus` | Planifiée, annulée ou tenue. |
 | `Reply` | Vient, absent, ou absent après le préavis. |
-| `SessionQuery` | Quelles séances lire : d'une série ou de toutes les séries, dans une fenêtre et un statut. |
+| `SessionQuery` | Quelles séances lire : d'une série ou de toutes les séries, dans une fenêtre et un statut, après une séance. |
 | `DateProposal` | Des dates proposées aux membres : pour une nouvelle séance ou pour en remplacer une. |
 | `Reminder` | Un rappel dû pour une séance, et les membres à rappeler. |
+| `ReminderPage` | Une page des rappels dus dans une fenêtre, et où commence la suivante. |
+| `ReminderCursor` | Où reprend une lecture de rappels : la séance où elle s'est arrêtée. |
 
 ## Ports et stockages
 
 | Type | Rôle |
 |---|---|
-| `Contract\SessionStore` | Garde les séries et les séances à une version, lit les séances par requête et compte les séances à venir d'un membre. |
+| `Contract\SessionStore` | Garde les séries et les séances à une version, lit les séances par requête et celles à rappeler, et compte les séances à venir d'un membre. |
 | `Contract\SessionObserver` | Reçoit les événements d'une série. |
 | `Contract\DateProposer` | Propose aux membres les dates d'une proposition. |
 | `Store\InMemorySessionStore` | Les séries et les séances en mémoire, pour les tests. |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=adbe9df57dfb2448bba6727b73ba4e5dfad0931d70fde7de29610bf9632fc0e0 -->
+<!-- phil-dev source-sha256=c3e139c9530288be457eda726a040c1f9f011b1039d78c4a11a680451da8332f -->
 # Séries et séances
 
 ## Une série
@@ -23,7 +23,9 @@ opaque, jamais un nom ni une adresse.
 
 `SessionScheduler::createSeries()` garde une nouvelle série à la version 0. `changeSeries()` la remplace par un
 changement fait sur la version lue, par son maître de jeu, qui peut confier la série à un autre membre ; la série reste
-dans sa campagne. Les séances déjà planifiées gardent leurs dates et leurs réponses.
+dans sa campagne. Un changement à une autre version que celle sur laquelle le maître de jeu a été vérifié est un
+`ScheduleConflict`, même quand le stockage détient la série à cette version : un transfert fait entre-temps n'est jamais
+écrasé. Les séances déjà planifiées gardent leurs dates et leurs réponses.
 
 ## Planifier
 
@@ -47,10 +49,10 @@ refusée.
 
 ## Replanifier et reporter
 
-`reschedule($session, $startsAt, $by)` déplace une séance planifiée qui n'a pas commencé vers un autre début postérieur à
-maintenant. Les réponses données pour l'ancien début sont abandonnées : les membres répondent de nouveau. La séance est
-marquée hors calendrier quand le nouveau début n'est pas une occurrence de la règle ; la déplacer à son début actuel ne
-change rien.
+`reschedule($session, $startsAt, $by)` déplace une séance planifiée qui n'a pas commencé vers un autre début postérieur
+à maintenant. Les réponses données pour l'ancien début sont abandonnées : les membres répondent de nouveau. La séance
+est marquée hors calendrier quand le nouveau début n'est pas une occurrence de la règle ; la déplacer à son début actuel
+ne change rien.
 
 `postpone($session, $days, $by)` déplace une séance planifiée et chaque séance planifiée suivante de sa série de 1 à 366
 jours, sur l'horloge murale du fuseau horaire de chaque séance : leur espacement reste. Au plus 100 séances bougent en

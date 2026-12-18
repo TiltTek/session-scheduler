@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3335a9c84470383e486a8abc4fab229ba239ec71afa12f0b0d6021027a7a4af5 -->
+<!-- phil-dev source-sha256=a640109b322b1992fa6a536c2bf5d2020d21653c2d6bfb284a9465311342e23e -->
 # Tests
 
 ## Les tests du paquet
@@ -16,5 +16,7 @@ des séances soit vérifiée. Dans le monodépôt, Infection maintient le paquet
 Une application teste son propre `SessionStore` selon les règles du [stockage](extension-points.md#le-stockage) : rien
 pour un identifiant jamais gardé, une nouvelle série ou séance gardée une fois, une version périmée refusée, la version
 augmentée de un à chaque écriture, les réponses relues par membre, chaque `SessionQuery` donnant les séances que
-`SessionQuery::matches()` accepte, les plus anciennes d'abord, et `countComing()` ne comptant que les séances
-planifiées après le moment.
+`SessionQuery::matches()` accepte, les plus anciennes d'abord, une requête qui reprend après une séance donnant celles
+qui la suivent, `toRemind()` ne donnant que les séances planifiées d'une série dont le rappel est dû dans la fenêtre,
+après le curseur, et `countComing()` ne comptant que les séances planifiées après le moment auxquelles le membre joue
+encore ou qu'il dirige.
