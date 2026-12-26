@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tilttek\SessionScheduler;
 
+use DateInterval;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Tilttek\SessionScheduler\Exception\InvalidSchedule;
@@ -70,7 +71,7 @@ final readonly class Session
 
     public function endsAt(): DateTimeImmutable
     {
-        return $this->startsAt->modify(\sprintf('+%d minutes', $this->minutes));
+        return $this->startsAt->add(new DateInterval(\sprintf('PT%dM', $this->minutes)));
     }
 
     /**
@@ -113,6 +114,14 @@ final readonly class Session
         $replies[$member] = $reply;
 
         return new self($this->id, $this->series, $this->startsAt, $this->minutes, $this->occurrence, $this->offCalendar, $this->status, $this->gameMaster, $replies, $this->version);
+    }
+
+    /**
+     * The session with the replies of these members only.
+     */
+    public function withRepliesOf(string ...$members): self
+    {
+        return new self($this->id, $this->series, $this->startsAt, $this->minutes, $this->occurrence, $this->offCalendar, $this->status, $this->gameMaster, array_intersect_key($this->replies, array_flip($members)), $this->version);
     }
 
     public function withGameMaster(?string $gameMaster): self

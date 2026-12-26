@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=046e6cefbea00e35240c87c70bdeec402a3af29501b02e3dbfd3f20857a2e974 -->
+<!-- phil-dev source-sha256=95aee34da4e345be8741d53fb81b044616e60ba74df1e5999acb9f7b95da7b5d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,36 @@
 Tous les changements notables de `tilttek/session-scheduler` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.3.0-alpha - 2026-12-26
+
+### Modifié
+
+- `Contract\SessionStore` a une nouvelle méthode, `saveAll()`, qui garde une liste de séances, toutes ou aucune, et
+  `saveSeries()` reçoit en second argument les séances que son changement touche, gardées avec la série ou pas du tout.
+  Un stockage à vous ajoute les deux, chacune dans une transaction.
+- `SessionScheduler::postpone()` déplace toutes les séances ou aucune : un conflit sur l'une laissait déplacées celles
+  qui la précédaient. Il refuse, par un `ScheduleRefused`, de mettre deux séances au même moment au changement d'heure,
+  et annonce à l'observateur chaque séance déplacée avant de lever la première exception de celui-ci.
+- Un membre qui quitte une série, ou ne dirige plus une séance, perd sa réponse aux séances à venir, et répond de
+  nouveau s'il revient : `changeSeries()` et `substitute()` ramenaient l'ancienne réponse. `Session::withRepliesOf()`
+  garde les réponses des membres nommés.
+
+### Corrigé
+
+- `SessionScheduler::plan()` saute une occurrence où commence une séance déplacée depuis, et `add()` et `reschedule()`
+  refusent un tel début : deux séances d'une série, et leurs rappels, pouvaient tomber au même moment.
+- `SessionScheduler::changeSeries()` refuse un nouveau joueur qui est le maître de jeu remplaçant d'une séance à venir ;
+  un membre nommé aux deux titres est sollicité et rappelé une seule fois.
+- `SessionScheduler::proposeReplacement()` ne propose plus le dernier jour quand une séance y commence plus tard, et
+  garde l'heure de la série après un jour dont l'heure est sautée au changement d'heure.
+- La documentation dit que les rappels sont dans l'ordre où ils sont dus dans une page seulement, et qu'un avis sur
+  lequel l'observateur a échoué n'est pas annoncé de nouveau.
+- La fin d'une séance, le préavis d'une absence et le moment d'un rappel comptent des heures et des minutes écoulées
+  quand l'heure change : ils étaient décalés d'une heure ce jour-là.
+- `SessionScheduler::postpone()` refuse, par un `ScheduleRefused`, de déplacer plus de 100 séances, avant qu'aucune ne
+  bouge : il déplaçait les 100 premières et laissait les autres, si bien que deux séances et leurs rappels pouvaient
+  tomber au même moment.
 
 ## 0.2.0-alpha - 2026-12-18
 
